@@ -3,6 +3,5 @@ dist/
 .wrangler/
 .dev.vars*
 .env*
-wrangler.jsonc
 *.sqlite*
 demo-dist/

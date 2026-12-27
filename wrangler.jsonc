@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "modas",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mail.moderator.asia", "custom_domain": true }],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  "vars": {
+    "DOMAIN": "moderator.asia",
+    "WORKER_NAME": "modas",
+    "ZONE_ID": "90776ec0b97e8dfcad10c096b04e6688",
+    "ACCESS_ISSUER": "https://lortia.cloudflareaccess.com",
+    "ACCESS_AUD": "ffc052d46c9c324c3a5c6a021bc85adc773192589b9840db1fc6937e65961493"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "modas", "database_id": "0f257125-c515-49d3-9db3-8bc1066b1259" }],
+  "r2_buckets": [{ "binding": "MAIL", "bucket_name": "modas-mail" }],
+  "queues": {
+    "consumers": [{
+      "queue": "modas-incoming", "max_batch_size": 1, "max_batch_timeout": 1,
+      "max_retries": 4, "dead_letter_queue": "modas-failed"
+    }]
+  }
+}
