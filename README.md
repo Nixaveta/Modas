@@ -45,9 +45,14 @@ In **Workers & Pages → modas → Settings → Build**, check the [Workers Buil
 3. Merge the reviewed changes into `main`. Workers Builds deploys eligible pushes automatically. Check the build log and deployed commit in Cloudflare. GitHub Actions runs checks and publishes tagged GitHub releases separately.
 4. Open the inbox in a private window. Confirm Cloudflare Access requires sign-in, then verify the inbox loads after authentication.
 
-### Check a pull request build
+### Pull requests and build triggers
 
-When [preview builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) are enabled, Cloudflare uses the Preview command for non-production branches. If a preview fails, open the Workers Builds check for that commit and follow the Cloudflare link to the build log. Check which command failed before changing production settings.
+For this private inbox, use GitHub Actions to check pull requests and Workers Builds to deploy production. Configure these settings under **Workers & Pages → modas → Settings → Build**.
+
+- **Branch control** — keep `main` as the production branch and clear **Enable Preview Builds**. The [preview build trigger](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) is separate from Wrangler's `preview_urls` setting. The default preview command needs a separate `previews` configuration. Keep production storage and secrets isolated. [Worker Previews](https://developers.cloudflare.com/workers/previews/) cannot run the queue consumer that indexes incoming mail.
+- **Build watch paths** — keep `*` in Include paths and add `README.md` to Exclude paths. This skips documentation-only deployments. A push that also changes an included source file still triggers a build. See [path matching rules](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/).
+
+For a local inbox preview with sample messages, run `npm run demo`. GitHub Actions still checks documentation-only pull requests.
 
 ### One-time setup for a new installation
 
