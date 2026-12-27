@@ -56,26 +56,26 @@ For a separate deployment, use your own repository and replace the production se
 1. Enable Email Routing for the domain and review existing rules. Set up a self-hosted Cloudflare Access application protecting the entire mail hostname, including the API. Allow only the owner's identity. Use an independent login with MFA. Keep the R2 bucket private.
 2. Authenticate Wrangler and create the resources once.
 
-```sh
-npx wrangler login
-npx wrangler d1 create modas
-npx wrangler r2 bucket create modas-mail
-npx wrangler queues create modas-incoming
-npx wrangler queues create modas-failed
-```
+   ```sh
+   npx wrangler login
+   npx wrangler d1 create modas
+   npx wrangler r2 bucket create modas-mail
+   npx wrangler queues create modas-incoming
+   npx wrangler queues create modas-failed
+   ```
 
-3. Enter the new database ID in your configuration. After `npm ci`, build, migrate and deploy manually. The Worker rejects all web requests until both Access and the owner email are configured. Configure the R2 event notification once, before creating any addresses.
+3. Enter the new database ID in your configuration. Run `npm ci` in the repository root, then build, migrate and deploy manually. The Worker rejects all web requests until both Access and the owner email are configured. Configure the R2 event notification once, before creating any addresses.
 
-```sh
-npm run build
-npx wrangler d1 migrations apply modas --remote
-npx wrangler deploy
-npx wrangler secret put OWNER_EMAIL
-npx wrangler secret put ROUTING_TOKEN
-npx wrangler r2 bucket notification create modas-mail --event-types object-create --prefix incoming/ --queue modas-incoming
-```
+   ```sh
+   npm run build
+   npx wrangler d1 migrations apply modas --remote
+   npx wrangler deploy
+   npx wrangler secret put OWNER_EMAIL
+   npx wrangler secret put ROUTING_TOKEN
+   npx wrangler r2 bucket notification create modas-mail --event-types object-create --prefix incoming/ --queue modas-incoming
+   ```
 
-Use the owner's Access email and a zone-scoped Cloudflare API token with **Email Routing Rules Write**. Store both values as Worker runtime secrets using the prompts above or **Settings → Variables and Secrets**. Workers Builds variables are available only during builds. Keep secret values, mailbox addresses and messages out of Git.
+   Use the owner's Access email and a zone-scoped Cloudflare API token with **Email Routing Rules Write**. Store both values as Worker runtime secrets using the prompts above or **Settings → Variables and Secrets**. Workers Builds variables are available only during builds. Keep secret values, mailbox addresses and messages out of Git.
 
 4. Confirm anonymous access is denied. Sign in and create two test addresses in **Manage addresses**. Send a plain message and an attachment to each. Verify delivery, unread counts, filtering, and history after disabling an address. Check the Email Routing activity log and queue before moving existing addresses.
 5. Review all existing uses of catch-all before disabling it. While catch-all is active, mail to disabled or deleted addresses can still be routed elsewhere. Turn off subaddressing if only exact matches should be accepted.
