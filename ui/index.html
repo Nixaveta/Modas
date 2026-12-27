@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modas · Inbox</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <header>
+        <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#136655" />
+          <path fill="#fff" d="M6 10l12 9 12-9v16h-5V19l-7 5-7-5v7H6z" />
+          <path fill="#a1e8bf" d="M11 9h14l-7 5z" /></svg
+        >Modas<button
+          id="closeNav"
+          class="mobile icon"
+          aria-label="Close navigation"
+        >
+          <i data-lucide="x"></i>
+        </button>
+      </header>
+      <button id="all"><i data-lucide="inbox"></i>All Mail<b></b></button>
+      <div class="caption">
+        Addresses<button
+          class="icon"
+          id="add"
+          aria-label="Add address"
+          title="Add address"
+        >
+          <i data-lucide="plus"></i>
+        </button>
+      </div>
+      <nav></nav>
+      <footer>
+        <button id="manage">
+          <i data-lucide="sliders-horizontal"></i>Manage addresses
+        </button>
+        <button hidden id="trial">
+          <i data-lucide="flask-conical"></i>Try Mail.tm
+        </button>
+        <div id="domain"></div>
+      </footer>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" class="mobile icon" aria-label="Show addresses">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <h1>All Mail</h1>
+        <button class="icon" id="refresh" title="Refresh" aria-label="Refresh">
+          <i data-lucide="refresh-cw"></i>
+        </button>
+      </header>
+      <div class="tools">
+        <label class="search"
+          ><i data-lucide="search"></i
+          ><input
+            type="search"
+            placeholder="Search mail"
+            aria-label="Search mail"
+        /></label>
+        <button
+          class="icon"
+          id="unread"
+          title="Unread only"
+          aria-label="Unread only"
+          aria-pressed="false"
+        >
+          <i data-lucide="list-filter"></i>
+        </button>
+      </div>
+      <section id="messages" aria-label="Messages"></section>
+      <div id="pages" hidden>
+        <button id="prev">Previous</button><button id="next">Next</button>
+      </div>
+    </main>
+    <article>
+      <header>
+        <button class="mobile icon" id="back" aria-label="Back to inbox">
+          <i data-lucide="arrow-left"></i>
+        </button>
+        <span id="destination"></span>
+        <button
+          class="icon"
+          id="mark"
+          aria-label="Mark unread"
+          title="Mark unread"
+        >
+          <i data-lucide="mail"></i>
+        </button>
+        <button
+          class="icon"
+          id="remove"
+          title="Delete message"
+          aria-label="Delete message"
+        >
+          <i data-lucide="trash-2"></i>
+        </button>
+      </header>
+      <section id="reader"></section>
+    </article>
+    <dialog id="addresses">
+      <header>
+        <h2>Manage addresses</h2>
+        <button class="icon close" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </header>
+      <form id="create">
+        <label
+          ><input
+            name="name"
+            maxlength="64"
+            required
+            placeholder="New address"
+            aria-label="New address" /><span></span
+        ></label>
+        <button class="primary">Add</button>
+      </form>
+      <section></section>
+      <p role="alert"></p>
+    </dialog>
+    <dialog id="temporary">
+      <header>
+        <h2>Temporary inbox</h2>
+        <button class="icon close" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </header>
+      <p>
+        Provided by
+        <a href="https://mail.tm/" target="_blank" rel="noreferrer">Mail.tm</a>.
+        This local trial imports messages into All Mail. Stop the server with
+        Ctrl+C to request deletion of the temporary account. Use test messages
+        only.
+      </p>
+      <section></section>
+      <p role="alert"></p>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
+  </body>
+</html>
