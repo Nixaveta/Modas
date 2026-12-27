@@ -45,6 +45,10 @@ In **Workers & Pages → modas → Settings → Build**, check the [Workers Buil
 3. Merge the reviewed changes into `main`. Workers Builds deploys eligible pushes automatically. Check the build log and deployed commit in Cloudflare. GitHub Actions runs checks and publishes tagged GitHub releases separately.
 4. Open the inbox in a private window. Confirm Cloudflare Access requires sign-in, then verify the inbox loads after authentication.
 
+### Check a pull request build
+
+When [preview builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) are enabled, Cloudflare uses the Preview command for non-production branches. If a preview fails, open the Workers Builds check for that commit and follow the Cloudflare link to the build log. Check which command failed before changing production settings.
+
 ### One-time setup for a new installation
 
 For a separate deployment, use your own repository and replace the production settings with your own before connecting Workers Builds. In that separate repository, use `wrangler.example.jsonc` as the template for `wrangler.jsonc`. Set the hostname, domain, zone ID, Access application audience and issuer (team URL without a trailing slash). Match the resource names below to your configuration and keep `WORKER_NAME` equal to the deployed Worker name.
