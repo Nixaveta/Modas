@@ -1,0 +1,20 @@
+name: Check Modas
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/build.js --demo
+      - run: npm run build
+      - run: npx wrangler deploy --dry-run -c wrangler.example.jsonc
