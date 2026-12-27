@@ -7,9 +7,20 @@ export async function receive(message, env) {
     message.setReject("Unknown domain");
     return;
   }
-  await env.MAIL.put("incoming/" + crypto.randomUUID(), message.raw, {
-    customMetadata: { recipient },
-  });
+  const key = "incoming/" + crypto.randomUUID();
+  const options = { customMetadata: { recipient } };
+  if (!(message.raw instanceof ReadableStream)) {
+    // The local demo supplies MIME strings or bytes with a known length.
+    await env.MAIL.put(key, message.raw, options);
+    return;
+  }
+
+  // R2 needs a known length. Drain the pipe concurrently to avoid backpressure.
+  const { readable, writable } = new FixedLengthStream(message.rawSize);
+  await Promise.all([
+    message.raw.pipeTo(writable),
+    env.MAIL.put(key, readable, options),
+  ]);
 }
 
 async function digest(data) {
