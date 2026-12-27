@@ -27,33 +27,63 @@ The production build writes `dist/`. The optional Mail.tm integration runs only 
 
 ## Deploy on Cloudflare
 
+### Update the production Worker
+
+Git tracks `wrangler.jsonc` as the production configuration for `modas` at `mail.moderator.asia`. It defines the hostname, static assets, Access issuer and audience, zone ID, D1 database, private R2 bucket and queue consumer. Preserve this file during updates. GitHub Actions uses `wrangler.example.jsonc` for its dry run.
+
+In **Workers & Pages → modas → Settings → Build**, check the [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) against these values.
+
+| Setting | Value |
+| --- | --- |
+| Repository and production branch | `Nixaveta/Modas`, `main` |
+| Root directory | Repository root |
+| Build command | `npm run build` (generates `dist/`) |
+| Deploy command | `npx wrangler deploy` (uses the tracked production configuration) |
+
+1. Run the checks above. To validate the production bindings locally after building, run `npx wrangler deploy --dry-run` from the repository root.
+2. If the update needs a new D1 migration, review it and apply it before deploying code that depends on it. The commands above do not run migrations. Verify compatibility with the running Worker before applying `npx wrangler d1 migrations apply modas --remote`.
+3. Merge the reviewed changes into `main`. Workers Builds deploys eligible pushes automatically. Check the build log and deployed commit in Cloudflare. GitHub Actions runs checks and publishes tagged GitHub releases separately.
+4. Open the inbox in a private window. Confirm Cloudflare Access requires sign-in, then verify the inbox loads after authentication.
+
+### Pull requests and build triggers
+
+For this private inbox, use GitHub Actions to check pull requests and Workers Builds to deploy production. Configure these settings under **Workers & Pages → modas → Settings → Build**.
+
+- **Branch control** — keep `main` as the production branch and clear **Enable Preview Builds**. The [preview build trigger](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) is separate from Wrangler's `preview_urls` setting. The default preview command needs a separate `previews` configuration. Keep production storage and secrets isolated. [Worker Previews](https://developers.cloudflare.com/workers/previews/) cannot run the queue consumer that indexes incoming mail.
+- **Build watch paths** — keep `*` in Include paths and add `README.md` to Exclude paths. This skips documentation-only deployments. A push that also changes an included source file still triggers a build. See [path matching rules](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/).
+
+For a local inbox preview with sample messages, run `npm run demo`. GitHub Actions still checks documentation-only pull requests.
+
+### One-time setup for a new installation
+
+For a separate deployment, use your own repository and replace the production settings with your own before connecting Workers Builds. In that separate repository, use `wrangler.example.jsonc` as the template for `wrangler.jsonc`. Set the hostname, domain, zone ID, Access application audience and issuer (team URL without a trailing slash). Match the resource names below to your configuration and keep `WORKER_NAME` equal to the deployed Worker name.
+
 1. Enable Email Routing for the domain and review existing rules. Set up a self-hosted Cloudflare Access application protecting the entire mail hostname, including the API. Allow only the owner's identity. Use an independent login with MFA. Keep the R2 bucket private.
 2. Authenticate Wrangler and create the resources once.
 
-```sh
-npx wrangler login
-npx wrangler d1 create modas
-npx wrangler r2 bucket create modas-mail
-npx wrangler queues create modas-incoming
-npx wrangler queues create modas-failed
-```
+   ```sh
+   npx wrangler login
+   npx wrangler d1 create modas
+   npx wrangler r2 bucket create modas-mail
+   npx wrangler queues create modas-incoming
+   npx wrangler queues create modas-failed
+   ```
 
-3. Copy `wrangler.example.jsonc` to the ignored `wrangler.jsonc`. Fill in the D1 ID, zone ID, Access application audience and issuer (team URL without trailing slash). Check the custom hostname, domain and resource names. Keep WORKER_NAME equal to the deployed Worker name.
-4. Build, migrate and deploy. The Worker rejects all web requests until both Access and the owner email are configured. Configure the R2 event notification once, before creating any addresses.
+3. Enter the new database ID in your configuration. Run `npm ci` in the repository root, then build, migrate and deploy manually. The Worker rejects all web requests until both Access and the owner email are configured. Configure the R2 event notification once, before creating any addresses.
 
-```sh
-npm run build
-npx wrangler d1 migrations apply modas --remote
-npx wrangler deploy
-npx wrangler secret put OWNER_EMAIL
-npx wrangler secret put ROUTING_TOKEN
-npx wrangler r2 bucket notification create modas-mail --event-types object-create --prefix incoming/ --queue modas-incoming
-```
+   ```sh
+   npm run build
+   npx wrangler d1 migrations apply modas --remote
+   npx wrangler deploy
+   npx wrangler secret put OWNER_EMAIL
+   npx wrangler secret put ROUTING_TOKEN
+   npx wrangler r2 bucket notification create modas-mail --event-types object-create --prefix incoming/ --queue modas-incoming
+   ```
 
-Use the owner's Access email and a zone-scoped Cloudflare API token with **Email Routing Rules Write**. Enter them only at the secret prompts. Keep real addresses, tokens, messages and deployment configuration outside Git.
+   Use the owner's Access email and a zone-scoped Cloudflare API token with **Email Routing Rules Write**. Store both values as Worker runtime secrets using the prompts above or **Settings → Variables and Secrets**. Workers Builds variables are available only during builds. Keep secret values, mailbox addresses and messages out of Git.
 
-5. Confirm anonymous access is denied. Sign in and create two test addresses in **Manage addresses**. Send a plain message and an attachment to each. Verify delivery, unread counts, filtering, and history after disabling an address. Check the Email Routing activity log and queue before moving existing addresses.
-6. Review all existing uses of catch-all before disabling it. While catch-all is active, mail to disabled or deleted addresses can still be routed elsewhere. Turn off subaddressing if only exact matches should be accepted.
+4. Confirm anonymous access is denied. Sign in and create two test addresses in **Manage addresses**. Send a plain message and an attachment to each. Verify delivery, unread counts, filtering, and history after disabling an address. Check the Email Routing activity log and queue before moving existing addresses.
+5. Review all existing uses of catch-all before disabling it. While catch-all is active, mail to disabled or deleted addresses can still be routed elsewhere. Turn off subaddressing if only exact matches should be accepted.
 
 ## Operations
 
